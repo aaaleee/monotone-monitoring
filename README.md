@@ -1,7 +1,7 @@
 # Monotone Monitoring
 
 Code for *Acting Early on Sub‑Agent Signals: Open‑Ended, Monotone Monitoring for
-Lower Latency*.
+Lower Latency*. The paper is included as [`paper.pdf`](paper.pdf).
 
 An orchestrator usually learns a sub‑agent's task state only from its final report, so
 it acts late, waiting on a sub‑agent that is already doomed. This repo implements an
