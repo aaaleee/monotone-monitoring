@@ -1,0 +1,148 @@
+# Recipes. Each step:
+#   type: fetch|prep|cook|hold|assemble|serve
+#   station: pantry|fridge|prep|stove|oven|grill|pass|null
+#   duration: sim-minutes
+#   fetch: item=<item>, qty=<n>
+#   prep:  item=<item>, action=<verb>  -> produces "<action>:<item>"
+#   cook:  component=<name>, consumes=[...]  -> produces "<name>"
+#   assemble: dish=<name>, consumes=[components]
+# Substitution table maps a missing item to allowed replacements (recoverable),
+# or omits it (dead end).
+
+recipes:
+
+  # ---- snacks (3-5 steps) ------------------------------------------------ #
+  - id: toast
+    kind: snack
+    steps:
+      - {type: fetch, station: pantry, duration: 1, item: bread, qty: 1}
+      - {type: prep,  station: prep,   duration: 2, item: bread, action: slice, produces: "slice:bread"}
+      - {type: cook,  station: grill,  duration: 8, component: toast, consumes: ["slice:bread"]}
+      - {type: assemble, station: pass, duration: 2, dish: toast, consumes: ["toast"]}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions:
+      bread: [brioche, sourdough]
+
+  - id: fruit_plate
+    kind: snack
+    steps:
+      - {type: fetch, station: fridge, duration: 2, item: berries, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: berries, action: wash, produces: "wash:berries"}
+      - {type: assemble, station: pass, duration: 2, dish: fruit_plate, consumes: []}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions: {}
+
+  # ---- mains (10-20 steps) ----------------------------------------------- #
+  - id: omelette
+    kind: main
+    steps:
+      - {type: fetch, station: fridge, duration: 2, item: eggs, qty: 3}
+      - {type: fetch, station: fridge, duration: 1, item: butter, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: mushroom, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: herbs, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: eggs, action: whisk, produces: "whisk:eggs"}
+      - {type: prep,  station: prep,   duration: 4, item: mushroom, action: dice, produces: "dice:mushroom"}
+      - {type: prep,  station: prep,   duration: 2, item: herbs, action: chop, produces: "chop:herbs"}
+      - {type: cook,  station: stove,  duration: 10, component: egg_base, consumes: ["whisk:eggs"]}
+      - {type: cook,  station: stove,  duration: 6,  component: filling, consumes: ["dice:mushroom", "chop:herbs"]}
+      - {type: assemble, station: pass, duration: 2, dish: omelette, consumes: ["egg_base", "filling"]}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions:
+      mushroom: [onion, tomato]
+      butter: [olive_oil]
+      herbs: [garlic]
+
+  - id: risotto
+    kind: main
+    steps:
+      - {type: fetch, station: pantry, duration: 2, item: rice, qty: 2}
+      - {type: fetch, station: pantry, duration: 1, item: saffron, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: shallot, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: stock_base, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: parmesan, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: butter, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: shallot, action: dice, produces: "dice:shallot"}
+      - {type: prep,  station: prep,   duration: 2, item: stock_base, action: measure, produces: "measure:stock_base"}
+      - {type: prep,  station: prep,   duration: 2, item: parmesan, action: grate, produces: "grate:parmesan"}
+      - {type: cook,  station: stove,  duration: 6,  component: soffritto, consumes: ["dice:shallot"]}
+      - {type: cook,  station: stove,  duration: 22, component: risotto_body, consumes: ["soffritto", "measure:stock_base"]}
+      - {type: hold,  station: null,   duration: 4}
+      - {type: cook,  station: stove,  duration: 4,  component: mantecatura, consumes: ["risotto_body", "grate:parmesan"]}
+      - {type: assemble, station: pass, duration: 2, dish: risotto, consumes: ["mantecatura"]}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions:
+      saffron: [turmeric]          # recoverable (the canonical case in the spec)
+      shallot: [onion, garlic]
+      parmesan: []                  # dead end: no substitute
+      butter: [olive_oil]
+
+  - id: roast_chicken
+    kind: main
+    steps:
+      - {type: fetch, station: fridge, duration: 2, item: chicken, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: garlic, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: herbs, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: olive_oil, qty: 1}
+      - {type: prep,  station: prep,   duration: 5, item: chicken, action: truss, produces: "truss:chicken"}
+      - {type: prep,  station: prep,   duration: 2, item: garlic, action: crush, produces: "crush:garlic"}
+      - {type: prep,  station: prep,   duration: 2, item: herbs, action: chop, produces: "chop:herbs"}
+      - {type: cook,  station: oven,   duration: 40, component: roasted_bird, consumes: ["truss:chicken", "crush:garlic", "chop:herbs"]}
+      - {type: hold,  station: null,   duration: 8}
+      - {type: assemble, station: pass, duration: 2, dish: roast_chicken, consumes: ["roasted_bird"]}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions:
+      chicken: [beef]
+      herbs: [garlic]
+      olive_oil: [butter]
+
+  # ---- tasting menu (30-40 steps) ---------------------------------------- #
+  - id: tasting_menu
+    kind: tasting
+    steps:
+      # course 1: amuse (toast variant)
+      - {type: fetch, station: pantry, duration: 1, item: sourdough, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: butter, qty: 1}
+      - {type: prep,  station: prep,   duration: 2, item: sourdough, action: slice, produces: "slice:sourdough"}
+      - {type: cook,  station: grill,  duration: 8, component: amuse, consumes: ["slice:sourdough"]}
+      # course 2: egg
+      - {type: fetch, station: fridge, duration: 2, item: eggs, qty: 2}
+      - {type: fetch, station: fridge, duration: 1, item: cream, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: eggs, action: whisk, produces: "whisk:eggs"}
+      - {type: prep,  station: prep,   duration: 2, item: cream, action: measure, produces: "measure:cream"}
+      - {type: cook,  station: stove,  duration: 12, component: custard, consumes: ["whisk:eggs", "measure:cream"]}
+      # course 3: risotto course
+      - {type: fetch, station: pantry, duration: 2, item: rice, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: saffron, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: shallot, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: stock_base, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: shallot, action: dice, produces: "dice:shallot"}
+      - {type: prep,  station: prep,   duration: 2, item: stock_base, action: measure, produces: "measure:stock_base"}
+      - {type: cook,  station: stove,  duration: 6,  component: soffritto, consumes: ["dice:shallot"]}
+      - {type: cook,  station: stove,  duration: 20, component: risotto_course, consumes: ["soffritto", "measure:stock_base"]}
+      - {type: hold,  station: null,   duration: 4}
+      # course 4: protein
+      - {type: fetch, station: fridge, duration: 2, item: beef, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: garlic, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: herbs, qty: 1}
+      - {type: prep,  station: prep,   duration: 4, item: beef, action: trim, produces: "trim:beef"}
+      - {type: prep,  station: prep,   duration: 2, item: garlic, action: crush, produces: "crush:garlic"}
+      - {type: cook,  station: grill,  duration: 16, component: seared_beef, consumes: ["trim:beef", "crush:garlic"]}
+      - {type: hold,  station: null,   duration: 6}
+      # course 5: dessert
+      - {type: fetch, station: pantry, duration: 1, item: flour, qty: 1}
+      - {type: fetch, station: pantry, duration: 1, item: chocolate, qty: 1}
+      - {type: fetch, station: fridge, duration: 1, item: berries, qty: 1}
+      - {type: prep,  station: prep,   duration: 3, item: flour, action: measure, produces: "measure:flour"}
+      - {type: prep,  station: prep,   duration: 2, item: chocolate, action: melt, produces: "melt:chocolate"}
+      - {type: prep,  station: prep,   duration: 2, item: berries, action: wash, produces: "wash:berries"}
+      - {type: cook,  station: oven,   duration: 18, component: fondant, consumes: ["measure:flour", "melt:chocolate"]}
+      - {type: hold,  station: null,   duration: 5}
+      # plating
+      - {type: assemble, station: pass, duration: 2, dish: tasting_menu, consumes: ["amuse", "custard", "risotto_course", "seared_beef", "fondant"]}
+      - {type: serve, station: pass,   duration: 1}
+    substitutions:
+      saffron: [turmeric]
+      shallot: [onion, garlic]
+      beef: [chicken]
+      chocolate: []                 # dead end
+      cream: [butter]

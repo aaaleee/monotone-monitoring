@@ -1,0 +1,63 @@
+# Kitchen skin: station capacities, load knobs, injection defaults.
+# Durations live on the individual recipe steps in recipes.yaml.
+
+stations:            # station_type -> number of parallel units (capacity)
+  pantry: 2
+  fridge: 2
+  prep: 3
+  stove: 2
+  oven: 1
+  grill: 1
+  pass: 2
+
+# Units that break after K uses (engine-native wear). Omit a station to make it
+# un-wearing. Scheduled breakage injection is separate (see injection below).
+uses_before_break:
+  grill: 40
+  oven: 60
+
+# Order mix by recipe kind (weights, need not sum to 1).
+mix:
+  snack: 0.20
+  main: 0.60
+  tasting: 0.20
+
+# Deadline = arrived_at + ceil(nominal_minutes * deadline_slack).
+deadline_slack: 1.6
+lateness_tolerance: 10          # sim-minutes of lateness tolerated before "late"
+
+# Load. Utilization rho is set by the experiment runner, which solves for lam;
+# lam here is a default used when a run does not pin rho.
+lam: 0.12                        # orders per sim-minute
+
+# Fault injection (default OFF; the abort-path experiment turns these on).
+injection:
+  breakage_rate: 0.0
+  cancellation_rate: 0.0
+
+# Initial stock and restock schedule. qty may be an int or [lo, hi] range.
+# restock_every/restock_qty schedule periodic replenishment over the horizon.
+stock:
+  bread:      {qty: [20, 30], restock_every: 120, restock_qty: 20}
+  brioche:    {qty: [6, 10],  restock_every: 180, restock_qty: 6}
+  sourdough:  {qty: [6, 10],  restock_every: 180, restock_qty: 6}
+  eggs:       {qty: [30, 40], restock_every: 90,  restock_qty: 30}
+  butter:     {qty: [15, 20], restock_every: 150, restock_qty: 15}
+  olive_oil:  {qty: [15, 20], restock_every: 200, restock_qty: 15}
+  onion:      {qty: [20, 30], restock_every: 120, restock_qty: 20}
+  shallot:    {qty: [8, 12],  restock_every: 180, restock_qty: 8}
+  garlic:     {qty: [20, 30], restock_every: 150, restock_qty: 20}
+  tomato:     {qty: [20, 30], restock_every: 100, restock_qty: 20}
+  stock_base: {qty: [10, 15], restock_every: 120, restock_qty: 10}
+  rice:       {qty: [15, 20], restock_every: 150, restock_qty: 15}
+  saffron:    {qty: [2, 4],   restock_every: 300, restock_qty: 2}   # scarce on purpose
+  turmeric:   {qty: [6, 10],  restock_every: 200, restock_qty: 6}
+  chicken:    {qty: [15, 20], restock_every: 90,  restock_qty: 15, expiry_at: 600}
+  beef:       {qty: [10, 15], restock_every: 120, restock_qty: 10, expiry_at: 600}
+  mushroom:   {qty: [12, 18], restock_every: 120, restock_qty: 12}
+  herbs:      {qty: [10, 15], restock_every: 120, restock_qty: 10}
+  cream:      {qty: [10, 15], restock_every: 100, restock_qty: 10, expiry_at: 500}
+  parmesan:   {qty: [8, 12],  restock_every: 150, restock_qty: 8}
+  flour:      {qty: [20, 30], restock_every: 180, restock_qty: 20}
+  chocolate:  {qty: [8, 12],  restock_every: 200, restock_qty: 8}
+  berries:    {qty: [8, 12],  restock_every: 120, restock_qty: 8,  expiry_at: 400}
